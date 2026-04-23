@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职业性格探索测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js 移除，改用内联SVG雷达图 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        :root {
+            --primary: #4a6cf7;
+            --primary-light: #f0f4ff;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --border: #e1e8f0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f8faff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4a6cf7, #6a8eff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 卡片 */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        /* 按钮 */
+        .btn {
+            padding: 14px 28px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3a5ce5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 108, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-light);
+        }
+
+        .btn-lg {
+            padding: 16px 32px;
+            font-size: 1.1rem;
+        }
+
+        /* 首页 */
+        .test-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .option-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .option-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 35px rgba(74, 108, 247, 0.15);
+        }
+
+        .option-card .icon-wrap {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .option-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .option-card .desc {
+            color: var(--secondary);
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .option-card .time {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a6cf7, #6a8eff);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: var(--secondary);
+        }
+
+        /* 题目 */
+        .question-content {
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.55rem;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            color: var(--dark);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-item {
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            box-shadow: 0 5px 15px rgba(74, 108, 247, 0.1);
+        }
+
+        .option-letter {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #f0f4ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-right: 18px;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .option-item.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        .option-text {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .option-hint {
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        /* 结果页 */
+        .result-summary {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 30px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-summary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4a6cf7, #6a8eff, #a78bfa);
+        }
+
+        .result-type-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4a6cf7, #6a8eff);
+            color: white;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        /* 性格图片区域 */
+        .personality-image-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto 24px;
+        }
+
+        .personality-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 4px solid #e8edff;
+            box-shadow: 0 8px 30px rgba(74,108,247,0.18);
+            background: linear-gradient(135deg, #f0f4ff, #e0e8ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: transform 0.4s ease;
+        }
+
+        .personality-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .personality-avatar svg {
+            width: 130px;
+            height: 130px;
+        }
+
+        .personality-type {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .type-nickname {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .type-description {
+            max-width: 600px;
+            margin: 0 auto 25px;
+            font-size: 1.05rem;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .mbti-letters {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .mbti-letter-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #4a6cf7, #6a8eff);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(74, 108, 247, 0.3);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .mbti-letter-box:nth-child(1) { animation-delay: 0.1s; }
+        .mbti-letter-box:nth-child(2) { animation-delay: 0.2s; }
+        .mbti-letter-box:nth-child(3) { animation-delay: 0.3s; }
+        .mbti-letter-box:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 类型特色标签 */
+        .type-tags {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 20px;
+        }
+
+        .type-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .result-section {
+            margin-bottom: 40px;
+        }
+
+        .result-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dimension-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .dimension-item {
+            background: white;
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .dimension-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .score-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1.2s ease;
+        }
+
+        .score-value {
+            font-size: 0.88rem;
+            color: var(--secondary);
+        }
+
+        .dimension-pair {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .dimension-pair-title {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .pair-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .pair-label-left { color: #4a6cf7; font-weight: 600; width: 30px; text-align: right; }
+        .pair-label-right { color: #6c757d; font-weight: 600; width: 30px; }
+
+        .pair-bar-bg {
+            flex: 1;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pair-bar-fill {
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            background: linear-gradient(90deg, #4a6cf7, #6a8eff);
+            border-radius: 5px;
+            transition: width 1.2s ease;
+        }
+
+        .pair-percent {
+            font-size: 0.85rem;
+            color: #4a6cf7;
+            font-weight: 600;
+            min-width: 36px;
+            text-align: right;
+        }
+
+        /* 职业卡片 */
+        .career-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 22px;
+        }
+
+        .career-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            position: relative;
+            transition: var(--transition);
+            border-top: 4px solid transparent;
+        }
+
+        .career-card.high-match { border-top-color: var(--success); }
+        .career-card.medium-match { border-top-color: var(--warning); }
+
+        .career-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .match-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .high-match .match-badge {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+        }
+
+        .medium-match .match-badge {
+            background-color: rgba(255, 193, 7, 0.12);
+            color: #c88b00;
+        }
+
+        .career-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: var(--dark);
+            padding-right: 70px;
+        }
+
+        .career-description {
+            color: var(--secondary);
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .match-reason {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 18px;
+        }
+
+        .reason-tag {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+        }
+
+        .match-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-score {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* 特征卡片 */
+        .traits-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .trait-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .trait-card.positive { border-left: 4px solid var(--success); }
+        .trait-card.caution  { border-left: 4px solid var(--warning); }
+        .trait-card.neutral  { border-left: 4px solid var(--primary); }
+        .trait-card.develop  { border-left: 4px solid #a855f7; }
+
+        .trait-card .trait-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .trait-card p {
+            color: #555;
+            font-size: 0.93rem;
+            margin-bottom: 7px;
+            padding-left: 4px;
+        }
+
+        .trait-card p::before { content: "• "; color: var(--primary); }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* 加载 */
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loader.active { display: flex; }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f0f4ff;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader p { color: var(--primary); font-size: 1.1rem; font-weight: 500; }
+
+        /* 步骤指示器 */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 35px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            width: 120px;
+        }
+
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 15px; right: -60px;
+            width: 120px; height: 2px;
+            background-color: #e9ecef;
+        }
+
+        .step.active:not(:last-child)::after,
+        .step.completed:not(:last-child)::after {
+            background-color: var(--primary);
+        }
+
+        .step-circle {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 8px;
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+        .step.active .step-circle { background-color: var(--primary); color: white; }
+        .step.completed .step-circle { background-color: var(--success); color: white; }
+
+        .step-label {
+            font-size: 0.88rem;
+            color: #6c757d;
+        }
+
+        .step.active .step-label { color: var(--primary); font-weight: 600; }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.1rem; }
+            .test-options { grid-template-columns: 1fr; }
+            .question-text { font-size: 1.3rem; }
+            .career-grid { grid-template-columns: 1fr; }
+            .navigation-buttons { flex-direction: column; gap: 12px; }
+            .navigation-buttons .btn { width: 100%; }
+            .action-buttons { flex-direction: column; align-items: stretch; }
+            .action-buttons .btn { width: 100%; }
+        }
+
+        /* 工具提示 */
+        .kbd-hint {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #bbb;
+            margin-top: 15px;
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 2px 7px;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.82rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 加载动画 -->
+<div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p>正在生成您的个性化报告...</p>
+</div>
+
+<!-- ===== 首页 ===== -->
+<div class="page active" id="homepage">
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-compass"></i> 职业性格探索</h1>
+            <p class="subtitle">通过科学的性格测试，发现您的职业天赋，找到最适合您的发展方向</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step active">
+                <div class="step-circle">1</div>
+                <div class="step-label">选择测试</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">2</div>
+                <div class="step-label">回答问题</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">查看结果</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="text-align:center; margin-bottom:10px;">选择测试类型</h2>
+            <p style="text-align:center; color:var(--secondary); margin-bottom:35px;">
+                根据您的时间和需求选择合适的测试版本，题目越多结果越准确。
+            </p>
+            <div class="test-options">
+                <div class="option-card">
+                    <div class="icon-wrap"><i class="fas fa-bolt"></i></div>
+                    <h3>快速测试</h3>
+                    <div class="time"><i class="far fa-clock"></i> 约 5 分钟 · 10 题</div>
+                    <p class="desc">10道核心问题，快速了解您的基本性格类型和职业倾向，适合初次体验。</p>
+                    <button class="btn btn-primary" onclick="startTest('quick')">开始测试</button>
+                </div>
+
+                <div class="option-card">
+                    <div class="icon-wrap"><i class="fas fa-chart-bar"></i></div>
+                    <h3>详细分析</h3>
+                    <div class="time"><i class="far fa-clock"></i> 约 15 分钟 · 30 题</div>
+                    <p class="desc">30道全面问题，深入分析您的性格特征，提供更准确的职业建议。</p>
+                    <button class="btn btn-primary" onclick="startTest('detailed')">开始测试</button>
+                </div>
+
+                <div class="option-card">
+                    <div class="icon-wrap"><i class="fas fa-microscope"></i></div>
+                    <h3>深度评估</h3>
+                    <div class="time"><i class="far fa-clock"></i> 约 30 分钟 · 52 题</div>
+                    <p class="desc">52道专业问题，全面评估您的性格优势，提供个性化职业发展路径。</p>
+                    <button class="btn btn-primary" onclick="startTest('deep')">开始测试</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:15px;"><i class="fas fa-info-circle" style="color:var(--primary)"></i> 测试说明</h3>
+            <p style="margin-bottom:20px;">本测试基于 MBTI 理论框架，结合职业心理学研究，从 4 个维度评估您的性格特征：</p>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px;">
+                <div>
+                    <h4 style="color:var(--primary); margin-bottom:6px;"><i class="fas fa-sun"></i> 能量来源</h4>
+                    <p style="color:#555;">外向 (E) vs 内向 (I)</p>
+                    <p style="font-size:0.88rem; color:var(--secondary);">您从哪里获取能量</p>
+                </div>
+                <div>
+                    <h4 style="color:var(--primary); margin-bottom:6px;"><i class="fas fa-eye"></i> 信息接收</h4>
+                    <p style="color:#555;">现实 (S) vs 直觉 (N)</p>
+                    <p style="font-size:0.88rem; color:var(--secondary);">您如何感知和处理信息</p>
+                </div>
+                <div>
+                    <h4 style="color:var(--primary); margin-bottom:6px;"><i class="fas fa-brain"></i> 决策方式</h4>
+                    <p style="color:#555;">逻辑 (T) vs 情感 (F)</p>
+                    <p style="font-size:0.88rem; color:var(--secondary);">您如何做出决定</p>
+                </div>
+                <div>
+                    <h4 style="color:var(--primary); margin-bottom:6px;"><i class="fas fa-calendar-alt"></i> 生活方式</h4>
+                    <p style="color:#555;">计划 (J) vs 灵活 (P)</p>
+                    <p style="font-size:0.88rem; color:var(--secondary);">您如何组织生活和工作</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 测试页面 ===== -->
+<div class="page" id="testpage">
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-question-circle"></i> 性格测试</h1>
+            <p class="subtitle">请根据您的真实情况和第一感觉选择最符合的答案</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">选择测试</div>
+            </div>
+            <div class="step active">
+                <div class="step-circle">2</div>
+                <div class="step-label">回答问题</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">查看结果</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span>进度：<span id="currentQuestion">1</span> / <span id="totalQuestions">10</span></span>
+                    <span id="currentDimension">维度：能量来源</span>
+                </div>
+            </div>
+
+            <div class="question-content">
+                <div class="question-number" id="questionNumber">1</div>
+                <p class="question-text" id="questionText"></p>
+                <div class="options-container" id="optionsContainer"></div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">
+                    <i class="fas fa-arrow-left"></i> 上一题
+                </button>
+                <div id="questionCounter" style="color:var(--secondary); font-weight:600;">1/10</div>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+                    下一题 <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            <div class="kbd-hint">
+                键盘快捷键：<span class="kbd">A</span> <span class="kbd">B</span> <span class="kbd">C</span> <span class="kbd">D</span> 选择选项 &nbsp;|&nbsp;
+                <span class="kbd">Enter</span> 下一题 &nbsp;|&nbsp;
+                <span class="kbd">←</span> <span class="kbd">→</span> 翻页
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom:12px;"><i class="fas fa-lightbulb" style="color:var(--warning)"></i> 测试提示</h3>
+            <p style="margin-bottom:8px;">1. 请根据您的第一反应选择，不要过多思考</p>
+            <p style="margin-bottom:8px;">2. 答案没有对错之分，请选择最符合您实际情况的选项</p>
+            <p>3. 如果难以选择，请根据大多数情况或更接近自己的一端选择</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 结果页面 ===== -->
+<div class="page" id="resultpage">
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-pie"></i> 测试结果</h1>
+            <p class="subtitle">基于您的回答，以下是您的性格分析和职业建议</p>
+        </div>
+
+        <div class="step-indicator">
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">选择测试</div>
+            </div>
+            <div class="step completed">
+                <div class="step-circle"><i class="fas fa-check"></i></div>
+                <div class="step-label">回答问题</div>
+            </div>
+            <div class="step active">
+                <div class="step-circle">3</div>
+                <div class="step-label">查看结果</div>
+            </div>
+        </div>
+
+        <!-- 结果摘要 -->
+        <div class="result-summary">
+            <div class="result-type-badge" id="resultTypeBadge">MBTI 性格类型</div>
+            <!-- 性格图片 -->
+            <div class="personality-image-wrap">
+                <div class="personality-avatar" id="personalityAvatar"></div>
+            </div>
+            <div class="mbti-letters" id="mbtiLetters"></div>
+            <h2 class="personality-type" id="personalityType" style="margin-top:20px;">分析家 (INTJ)</h2>
+            <p class="type-nickname" id="typeNickname">"战略思考者"</p>
+            <div class="type-tags" id="typeTags"></div>
+            <p class="type-description" id="typeDescription">您是具有战略思维的分析家，善于从复杂信息中提取模式，制定长远计划并高效执行。</p>
+        </div>
+
+        <!-- 维度分析 -->
+        <div class="result-section">
+            <h3><i class="fas fa-sliders-h"></i> 性格维度分析</h3>
+            <div class="chart-container" id="radarChartContainer"></div>
+            <div class="dimension-scores" id="dimensionScores"></div>
+        </div>
+
+        <!-- 职业匹配 -->
+        <div class="result-section">
+            <h3><i class="fas fa-briefcase"></i> 职业匹配推荐</h3>
+            <p style="margin-bottom:22px; color:#555;">根据您的性格特征，以下职业方向与您高度匹配：</p>
+            <div class="career-grid" id="careerGrid"></div>
+        </div>
+
+        <!-- 性格特征 -->
+        <div class="result-section">
+            <h3><i class="fas fa-user-check"></i> 性格特征详解</h3>
+            <div class="traits-container" id="traitsContainer"></div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-secondary" onclick="restartTest()">
+                <i class="fas fa-redo"></i> 重新测试
+            </button>
+            <button class="btn btn-primary" onclick="downloadReport()">
+                <i class="fas fa-download"></i> 下载报告
+            </button>
+            <button class="btn btn-primary" onclick="shareResults()">
+                <i class="fas fa-share-alt"></i> 分享结果
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// =====================================================
+// 题库
+// =====================================================
+const QUESTION_BANK = {
+    EI: [
+        { text: "在社交活动后，你通常感到：", options: [
+            { text: "精力充沛，还想继续", hint: "从社交中获取能量", value: "E" },
+            { text: "需要独处来恢复能量", hint: "从独处中恢复能量", value: "I" }
+        ]},
+        { text: "面对复杂问题时，你更倾向于：", options: [
+            { text: "与他人讨论获取灵感", hint: "偏好团队碰撞和集思广益", value: "E" },
+            { text: "独自深入思考分析", hint: "偏好独立思考，深入研究", value: "I" }
+        ]},
+        { text: "在团队会议上，你通常：", options: [
+            { text: "主动发言，积极表达观点", hint: "喜欢在讨论中整理思路", value: "E" },
+            { text: "先倾听，经过充分思考再发言", hint: "喜欢先整理思路再表达", value: "I" }
+        ]},
+        { text: "结识陌生人对你来说：", options: [
+            { text: "轻松自然，甚至令人兴奋", hint: "享受认识新朋友的过程", value: "E" },
+            { text: "有些消耗精力，需要心理准备", hint: "更偏好深交少数朋友", value: "I" }
+        ]},
+        { text: "当你有想法时，你习惯：", options: [
+            { text: "马上和别人分享，在对话中完善", hint: "通过外部交流发展想法", value: "E" },
+            { text: "先在脑中反复推敲，成熟后再说", hint: "通过内部思考完善想法", value: "I" }
+        ]},
+        { text: "你更喜欢哪种工作环境：", options: [
+            { text: "开放式，随时能和同事交流", hint: "需要外部刺激和互动", value: "E" },
+            { text: "私密独立，不受打扰", hint: "需要安静的空间专注工作", value: "I" }
+        ]},
+        { text: "周末最理想的活动是：", options: [
+            { text: "和朋友出去，参加聚会或活动", hint: "通过社交充电", value: "E" },
+            { text: "宅在家里，读书或做自己的事", hint: "通过独处充电", value: "I" }
+        ]},
+        { text: "你更容易记住：", options: [
+            { text: "面对面交流的内容，边说边想", hint: "外部处理信息", value: "E" },
+            { text: "独自思考时的想法，内心里整理", hint: "内部处理信息", value: "I" }
+        ]},
+        { text: "当你感到压力时，你倾向于：", options: [
+            { text: "找人倾诉，通过交流减压", hint: "向外寻求支持", value: "E" },
+            { text: "独自消化，需要空间冷静", hint: "向内寻求平静", value: "I" }
+        ]},
+        { text: "在电话和文字消息之间，你更偏爱：", options: [
+            { text: "电话，更直接有温度", hint: "偏好实时互动", value: "E" },
+            { text: "文字，可以组织语言再回复", hint: "偏好有时间思考的表达方式", value: "I" }
+        ]},
+        { text: "做新项目时，你倾向于：", options: [
+            { text: "马上开始行动，边做边学", hint: "从行动中学习", value: "E" },
+            { text: "先全面研究，准备充分再动手", hint: "从思考和计划中准备", value: "I" }
+        ]},
+        { text: "你觉得领导力主要来自：", options: [
+            { text: "与他人建立联系、激励团队", hint: "通过人际影响力领导", value: "E" },
+            { text: "深思熟虑的战略和清晰方向", hint: "通过专业能力和洞察力领导", value: "I" }
+        ]},
+        { text: "在人多的地方，你通常：", options: [
+            { text: "感到活跃，更有劲头", hint: "被群体能量激励", value: "E" },
+            { text: "需要主动投入，容易想溜", hint: "被群体消耗能量", value: "I" }
+        ]},
+    ],
+    SN: [
+        { text: "你更相信什么来做决定：", options: [
+            { text: "实际经验和具体数据", hint: "关注可证实的事实和细节", value: "S" },
+            { text: "直觉和对可能性的推测", hint: "关注模式和未来趋势", value: "N" }
+        ]},
+        { text: "学习新事物时，你更喜欢：", options: [
+            { text: "按步骤操作，注重具体细节", hint: "偏好结构化的逐步学习", value: "S" },
+            { text: "先了解整体概念和背后意义", hint: "偏好从整体到细节的理解", value: "N" }
+        ]},
+        { text: "在描述一次经历时，你通常：", options: [
+            { text: "精确描述具体发生了什么", hint: "重视细节和准确性", value: "S" },
+            { text: "抓住这段经历给你的感悟和联想", hint: "重视意义和整体印象", value: "N" }
+        ]},
+        { text: "你更喜欢哪类阅读材料：", options: [
+            { text: "有实操价值的干货，有具体方法", hint: "偏好实用信息", value: "S" },
+            { text: "启发思考的理论或科幻想象", hint: "偏好概念性和创意性内容", value: "N" }
+        ]},
+        { text: "解决问题时，你倾向于：", options: [
+            { text: "用已经验证过的方法，稳妥可靠", hint: "倚重经验和成熟方案", value: "S" },
+            { text: "寻找新颖、独特的方法，可能更高效", hint: "倚重创新和新思路", value: "N" }
+        ]},
+        { text: "谈到未来时，你更关注：", options: [
+            { text: "近期可落地的具体计划", hint: "关注短期和可操作的现实", value: "S" },
+            { text: "长远可能性和大方向", hint: "关注长期愿景和可能性", value: "N" }
+        ]},
+        { text: "你觉得有价值的工作更像是：", options: [
+            { text: "把事情做好，注重执行和落地", hint: "重视实际产出", value: "S" },
+            { text: "探索新可能，开拓新方向", hint: "重视创新和探索", value: "N" }
+        ]},
+        { text: "你更容易注意到：", options: [
+            { text: "周围实际发生的事情和细节", hint: "敏锐感知具体现实", value: "S" },
+            { text: "事物之间隐含的联系和模式", hint: "善于发现抽象规律", value: "N" }
+        ]},
+        { text: "你给别人讲事情时，一般：", options: [
+            { text: "逐步给出详细背景和具体内容", hint: "重视准确完整的描述", value: "S" },
+            { text: "先给出结论或核心意思，细节按需", hint: "重视整体传达", value: "N" }
+        ]},
+        { text: "如果拿到一张地图，你会：", options: [
+            { text: "仔细看路线，记住沿途地标", hint: "注重具体细节和路径", value: "S" },
+            { text: "先看整体格局，理解位置关系", hint: "注重整体感知和方向", value: "N" }
+        ]},
+        { text: "你的思维方式更偏向：", options: [
+            { text: "一步一步、逻辑清晰地推进", hint: "线性、顺序的思维方式", value: "S" },
+            { text: "跳跃式，常常同时想到多个层面", hint: "发散、非线性的思维方式", value: "N" }
+        ]},
+        { text: "面对重复性工作，你通常：", options: [
+            { text: "做得很好，熟能生巧越来越精", hint: "享受深化和完善已有流程", value: "S" },
+            { text: "容易觉得无聊，想找方式改进", hint: "渴望变化和创新", value: "N" }
+        ]},
+        { text: "你认为创意来自：", options: [
+            { text: "对现有事物深入研究后的改进", hint: "创新源于对现实的深刻理解", value: "S" },
+            { text: "突破现有框架的全新思路", hint: "创新源于想象力和跨越思维", value: "N" }
+        ]},
+    ],
+    TF: [
+        { text: "做重要决定时，你主要依据：", options: [
+            { text: "逻辑分析和客观事实", hint: "基于理性和证据做决定", value: "T" },
+            { text: "个人价值观和对他人的影响", hint: "基于价值观和人际关系做决定", value: "F" }
+        ]},
+        { text: "朋友向你倾诉烦恼，你更倾向于：", options: [
+            { text: "帮他分析问题，提供解决方案", hint: "以解决问题为导向", value: "T" },
+            { text: "先认同他的感受，给予情感支持", hint: "以理解和支持为导向", value: "F" }
+        ]},
+        { text: "评价他人工作时，你更在乎：", options: [
+            { text: "工作质量和完成效率", hint: "重视结果和标准", value: "T" },
+            { text: "对方的努力程度和个人成长", hint: "重视过程和人的发展", value: "F" }
+        ]},
+        { text: "在争论中，你更看重：", options: [
+            { text: "谁的逻辑和论据更站得住脚", hint: "重视论证的严谨性", value: "T" },
+            { text: "能否让双方都感到被尊重", hint: "重视关系和氛围的维护", value: "F" }
+        ]},
+        { text: "指出别人的错误时，你：", options: [
+            { text: "直接说明问题所在，对事不对人", hint: "直接高效，以解决问题为目标", value: "T" },
+            { text: "先想好措辞，避免伤害对方感情", hint: "优先考虑对方的感受", value: "F" }
+        ]},
+        { text: "面对规则，你更倾向于：", options: [
+            { text: "规则是有逻辑的，应该遵守", hint: "重视系统和一致性", value: "T" },
+            { text: "规则要看情境，人情更重要", hint: "重视灵活性和个体需求", value: "F" }
+        ]},
+        { text: "你认为好的领导者应该：", options: [
+            { text: "以高标准要求团队，推动绩效", hint: "以成果和效率为导向", value: "T" },
+            { text: "关心团队成员，建立信任和归属感", hint: "以人为本，以关系为导向", value: "F" }
+        ]},
+        { text: "当你做了一个好决定，你最看重：", options: [
+            { text: "这个决定客观上是正确的", hint: "决策本身的合理性", value: "T" },
+            { text: "这个决定对相关人员是公平的", hint: "决策对所有人的影响", value: "F" }
+        ]},
+        { text: "你更容易被打动的是：", options: [
+            { text: "精密的逻辑推理和翔实的数据", hint: "理性论证更有说服力", value: "T" },
+            { text: "真实的故事和强烈的情感共鸣", hint: "情感连接更有说服力", value: "F" }
+        ]},
+        { text: "在团队中，你更倾向于担任：", options: [
+            { text: "分析师、批判性思考者", hint: "提供客观分析和评估", value: "T" },
+            { text: "协调者、关系维护者", hint: "关注团队情绪和人际关系", value: "F" }
+        ]},
+        { text: "你认为什么更重要：", options: [
+            { text: "公平一致地对待每个人", hint: "平等和一致的原则", value: "T" },
+            { text: "根据每个人的需求灵活对待", hint: "个性化和体贴的关怀", value: "F" }
+        ]},
+        { text: "批评对你而言意味着：", options: [
+            { text: "有价值的信息，帮我改进", hint: "以客观角度接受反馈", value: "T" },
+            { text: "涉及个人感受，需要一定消化时间", hint: "情绪上有一定影响", value: "F" }
+        ]},
+        { text: "做购买决策时，你通常：", options: [
+            { text: "研究性价比、参数和评测数据", hint: "理性分析主导", value: "T" },
+            { text: "考虑感受、喜好和与生活的契合", hint: "感性偏好主导", value: "F" }
+        ]},
+    ],
+    JP: [
+        { text: "你的工作习惯是：", options: [
+            { text: "提前计划，按步骤稳步推进", hint: "偏好有计划、有条理", value: "J" },
+            { text: "灵活调整，临近截止日期才发力", hint: "偏好灵活、适应变化", value: "P" }
+        ]},
+        { text: "面对多个任务时，你：", options: [
+            { text: "列清单，按优先级逐一处理", hint: "偏好组织和计划", value: "J" },
+            { text: "哪个有感觉先做哪个，灵活切换", hint: "偏好弹性安排", value: "P" }
+        ]},
+        { text: "做决定对你来说：", options: [
+            { text: "越快越好，一旦决定不轻易改变", hint: "喜欢有定论、有确定感", value: "J" },
+            { text: "倾向于保留弹性，等待更多信息", hint: "喜欢保持开放、灵活", value: "P" }
+        ]},
+        { text: "如果旅行计划变更，你会：", options: [
+            { text: "感到烦恼，需要时间重新规划", hint: "变化打乱了预期", value: "J" },
+            { text: "接受并享受随机带来的惊喜", hint: "享受变化和即兴体验", value: "P" }
+        ]},
+        { text: "你的生活空间通常是：", options: [
+            { text: "井井有条，每件东西都有固定位置", hint: "有秩序感的环境", value: "J" },
+            { text: "有点乱，但你知道大概在哪", hint: "灵活随意的环境", value: "P" }
+        ]},
+        { text: "开始新项目时，你倾向于：", options: [
+            { text: "先制定详细计划，再开始执行", hint: "先计划后行动", value: "J" },
+            { text: "先动起来，边走边调整", hint: "先行动后调整", value: "P" }
+        ]},
+        { text: "关于截止日期，你通常：", options: [
+            { text: "提前完成，留出余量以备不时之需", hint: "提前安排，掌控时间", value: "J" },
+            { text: "在截止日前赶完，压力下有时更高效", hint: "靠近截止时效率更高", value: "P" }
+        ]},
+        { text: "你理想的工作方式是：", options: [
+            { text: "有明确的目标、清晰的流程和规范", hint: "喜欢结构和预期", value: "J" },
+            { text: "自由探索，根据情况随时调整方向", hint: "喜欢自由和弹性", value: "P" }
+        ]},
+        { text: "日历和待办清单对你来说：", options: [
+            { text: "是必须的工具，让生活有序", hint: "用于规划和掌控时间", value: "J" },
+            { text: "偶尔用用，但不需要太精细", hint: "倾向于随机应变", value: "P" }
+        ]},
+        { text: "完成一项任务后，你的感受：", options: [
+            { text: "满足感，终于可以划掉它了", hint: "完结和完成感带来满足", value: "J" },
+            { text: "好奇心，想想还有没有什么可以探索", hint: "完成后还想继续挖掘", value: "P" }
+        ]},
+        { text: "当朋友临时改变计划，你通常：", options: [
+            { text: "感到有些不满，因为你已经做了安排", hint: "不喜欢计划被打乱", value: "J" },
+            { text: "无所谓，甚至觉得挺有趣", hint: "能轻松接受变化", value: "P" }
+        ]},
+        { text: "你认为好的工作流程应该是：", options: [
+            { text: "标准化、可重复的，减少随意性", hint: "重视流程和规范化", value: "J" },
+            { text: "灵活的，根据情境不断优化调整", hint: "重视适应性和持续改进", value: "P" }
+        ]},
+        { text: "工作时间管理上，你更像：", options: [
+            { text: "把大任务拆成小步骤，按时间表推进", hint: "系统化推进任务", value: "J" },
+            { text: "整体上把握方向，细节随机处理", hint: "弹性推进，随机应变", value: "P" }
+        ]},
+    ]
+};
+
+// 构建题库（给三种测试分配不同数量）
+function buildQuestions(count) {
+    const dims = ['EI', 'SN', 'TF', 'JP'];
+    const perDim = Math.floor(count / 4);
+    const extra = count % 4;
+    let result = [];
+    dims.forEach((dim, i) => {
+        const num = perDim + (i < extra ? 1 : 0);
+        const pool = QUESTION_BANK[dim];
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        shuffled.slice(0, Math.min(num, pool.length)).forEach(q => {
+            result.push({ ...q, dimension: dimLabel(dim), dim });
+        });
+    });
+    // 重新随机排序
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result.map((q, idx) => ({ ...q, id: idx + 1 }));
+}
+
+function dimLabel(dim) {
+    return { EI: '能量来源', SN: '信息接收', TF: '决策方式', JP: '生活方式' }[dim];
+}
+
+// =====================================================
+// 性格类型数据
+// =====================================================
+const PERSONALITY_TYPES = {
+    INTJ: {
+        name: "分析家 (INTJ)", nickname: "战略思考者",
+        color: "#4a6cf7", emoji: "🔭",
+        tags: ["战略思维", "独立自主", "高效执行", "远见卓识"],
+        description: "您是具有战略思维的分析家，善于从复杂信息中提取规律，制定长远计划并高效执行。您独立、自信，对自己有很高的标准，渴望在工作中产生深远的影响。",
+        strengths: ["逻辑思维能力强，善于分析和解决问题", "有远见，能制定并执行长期计划", "独立自主，不依赖外部认可", "学习能力强，能快速掌握新知识"],
+        cautions: ["可能过于理性，忽视他人情感需求", "完美主义倾向，对自己和他人要求过高", "不善于表达情感，可能显得冷漠", "过度专注于目标，可能忽略过程享受"],
+        workStyle: ["偏好独立工作或领导小型专业团队", "重视能力和效率，而非传统或权威", "善于从复杂信息中提取关键点", "在压力下仍能保持清晰思考"],
+        development: ["培养人际沟通和团队协作能力", "学习适时表达赞赏和认可", "平衡工作与生活，避免过度投入", "寻找能够发挥战略思维的工作环境"],
+        careers: ["数据科学家", "系统架构师", "研究科学家", "管理顾问", "软件工程师", "战略规划师"]
+    },
+    INTP: {
+        name: "逻辑学家 (INTP)", nickname: "思维工程师",
+        color: "#6366f1", emoji: "💡",
+        tags: ["逻辑分析", "好奇探索", "系统思维", "独立思考"],
+        description: "您是充满好奇心的思维工程师，热衷于探索思想的可能性，善于构建精密的理论体系。您追求知识的深度，在解决智识性难题时如鱼得水。",
+        strengths: ["超强的分析和逻辑能力", "善于发现别人看不到的深层规律", "知识渊博，兴趣广泛", "思维独立，不人云亦云"],
+        cautions: ["可能将理论置于实践之上", "对细节和执行缺乏耐心", "在社交场合可能显得散漫", "有时难以做出决定"],
+        workStyle: ["喜欢独立思考，不受干扰", "擅长理论分析和概念化", "在开放性问题中最能发挥", "不太在意规则，更在意逻辑"],
+        development: ["培养执行力，让想法落地", "加强沟通，把复杂想法说清楚", "提高对截止日期的重视", "在合作中学会妥协和推进"],
+        careers: ["软件工程师", "研究员", "哲学家/学者", "数据分析师", "金融分析师", "密码学专家"]
+    },
+    ENTJ: {
+        name: "指挥官 (ENTJ)", nickname: "天生的领导者",
+        color: "#dc2626", emoji: "⚡",
+        tags: ["领导力", "战略决策", "目标驱动", "执行卓越"],
+        description: "您是充满魄力的指挥官，天生具有领导力，善于整合资源、驱动团队实现宏大目标。您果断、自信，在复杂的挑战中展现出超凡的战略眼光。",
+        strengths: ["极强的领导力和决策力", "战略思维，善于全局把控", "目标导向，执行力强", "能够激励他人追求卓越"],
+        cautions: ["可能过于强势，不善倾听", "对他人要求过高", "可能显得冷酷或专横", "工作狂倾向，难以放松"],
+        workStyle: ["天然的领导者，喜欢掌控全局", "擅长制定和执行宏大计划", "对效率和结果有高要求", "善于识别和利用机会"],
+        development: ["培养同理心，关注团队情绪", "学会放权和授权", "平衡工作与生活", "接受并非所有事都需要完美"],
+        careers: ["CEO/企业家", "战略总监", "投资银行家", "律师", "项目总监", "咨询顾问"]
+    },
+    ENTP: {
+        name: "辩论家 (ENTP)", nickname: "创意辩论者",
+        color: "#f59e0b", emoji: "🎯",
+        tags: ["创新思维", "说服力强", "快速反应", "跨界联系"],
+        description: "您是充满活力的辩论家，思维活跃、才思敏捷，善于在智识交锋中碰撞出新火花。您享受挑战现状，用创意解决问题，从不满足于一成不变。",
+        strengths: ["创新思维，善于跨领域联系", "口才出众，说服力强", "适应力强，善于应对变化", "能从多角度看问题"],
+        cautions: ["开始容易、坚持难，容易半途而废", "可能忽略细节和执行", "可能为争论而争论", "对枯燥重复工作缺乏耐心"],
+        workStyle: ["在变化和挑战中最有活力", "善于头脑风暴和方案生成", "喜欢自主性强的工作", "擅长谈判和影响他人"],
+        development: ["提升执行力，把创意变成成果", "培养耐心和持续专注力", "学习在需要时倾听而非辩论", "建立完成任务的习惯"],
+        careers: ["创业者", "产品经理", "律师", "市场总监", "创意总监", "顾问"]
+    },
+    INFJ: {
+        name: "提倡者 (INFJ)", nickname: "深邃的理想主义者",
+        color: "#7c3aed", emoji: "🌟",
+        tags: ["洞察人心", "使命感强", "理想主义", "深度思考"],
+        description: "您是罕见的提倡者，兼具理想主义与务实精神。您洞察人心，有强烈的使命感，渴望用自己的方式让世界变得更好。",
+        strengths: ["洞察力强，善于理解他人内心", "有坚定的价值观和使命感", "创造性和系统性思维兼备", "有感染力，能激励他人"],
+        cautions: ["可能过度承担他人的情感", "理想主义可能与现实冲突", "过于追求完美，容易精疲力竭", "不善于处理冲突"],
+        workStyle: ["在有意义的工作中最有激情", "善于理解和帮助他人", "独立工作效率高", "重视工作背后的意义和价值"],
+        development: ["学会设定边界，保护能量", "接受不完美的解决方案", "培养自我关爱，避免耗竭", "学会更直接地表达需求"],
+        careers: ["心理咨询师", "教育工作者", "社会工作者", "作家/诗人", "医生", "人力资源专家"]
+    },
+    INFP: {
+        name: "调停者 (INFP)", nickname: "内心丰富的理想者",
+        color: "#ec4899", emoji: "🌸",
+        tags: ["高度共情", "富有创意", "价值驱动", "理想主义"],
+        description: "您是内心丰富的调停者，有着深厚的价值观和对美好事物的追求。您富有同情心，有创造力，渴望在世界上留下真实而有意义的印记。",
+        strengths: ["同理心极强，善于理解他人感受", "富有创造力和想象力", "对自己的价值观忠诚", "善于激励和鼓励他人"],
+        cautions: ["可能过于理想化，难以适应现实", "难以接受批评", "拖延和优柔寡断", "可能忽视实际问题"],
+        workStyle: ["在有创造空间的工作中最出色", "需要工作与价值观一致", "独立工作效率更高", "重视关系和合作氛围"],
+        development: ["培养执行力，把理想变行动", "接受现实的不完美", "学会更客观地看待批评", "建立日常习惯和结构"],
+        careers: ["作家/编辑", "心理咨询师", "设计师", "教师", "非营利机构工作者", "艺术家"]
+    },
+    ENFJ: {
+        name: "教导者 (ENFJ)", nickname: "激励型领袖",
+        color: "#10b981", emoji: "🌿",
+        tags: ["激励他人", "团队凝聚", "感染力强", "使命导向"],
+        description: "您是富有魅力的教导者，善于激励他人，凝聚团队，推动积极变革。您天生具有感染力，在关系建立和引领他人成长方面尤为突出。",
+        strengths: ["善于理解和激励他人", "天生的领导魅力，能够团结团队", "富有同情心，关心他人感受", "沟通表达能力强"],
+        cautions: ["可能过度关注他人需求而忽视自己", "对批评过于敏感", "可能承担过多责任", "理想主义，可能忽视现实限制"],
+        workStyle: ["喜欢领导和激励团队", "善于促进合作和共识", "在有意义、能影响他人的工作中最有干劲", "重视人际关系和团队氛围"],
+        development: ["学会设立个人边界", "接受不完美和失败", "培养决策的客观性", "平衡理想与现实"],
+        careers: ["教师/培训师", "HR经理", "社会工作者", "公关经理", "咨询顾问", "非营利机构负责人"]
+    },
+    ENFP: {
+        name: "活动家 (ENFP)", nickname: "充满热情的创造者",
+        color: "#f97316", emoji: "🦋",
+        tags: ["热情洋溢", "创意无限", "感染力强", "拥抱变化"],
+        description: "您是充满热情的活动家，有着无穷的创意和对生活的热爱。您善于发现可能性，在人际交往中如鱼得水，能轻松激励身边的人。",
+        strengths: ["创造力丰富，思维活跃", "人际交往能力强，善于建立关系", "乐观积极，善于激励他人", "适应能力强，拥抱变化"],
+        cautions: ["注意力分散，难以持续专注", "可能忽略细节和跟进执行", "情绪化，情绪波动较大", "可能承诺过多，难以兑现"],
+        workStyle: ["在充满激情的环境中表现最佳", "擅长创意生成和探索", "在人际关系中获得能量", "需要工作有意义和多样性"],
+        development: ["培养持续专注和执行力", "建立系统记录和跟进机制", "学习在需要时放慢决策", "提升对细节的关注"],
+        careers: ["市场营销", "创业者", "记者/作家", "培训师", "公关顾问", "艺术总监"]
+    },
+    ISTJ: {
+        name: "执行者 (ISTJ)", nickname: "可靠的守护者",
+        color: "#0891b2", emoji: "🛡️",
+        tags: ["严谨可靠", "注重细节", "秩序井然", "责任担当"],
+        description: "您是值得信赖的执行者，以严谨、负责和一丝不苟著称。您重视传统和秩序，善于把握细节，是团队中稳定可靠的中坚力量。",
+        strengths: ["高度可靠，言出必行", "注重细节，做事严谨", "组织能力强，有条不紊", "冷静稳重，处变不惊"],
+        cautions: ["对变化和新方法可能抗拒", "可能过于墨守成规", "难以表达情感，显得疏远", "可能过于批判灵活性"],
+        workStyle: ["在有清晰职责和流程的环境最有效率", "遵守规则，重视程序", "依赖过往经验和数据", "长期稳定，不喜欢频繁切换"],
+        development: ["培养对新方法的开放心态", "学习更好地表达感受", "偶尔挑战现有流程，寻求改进", "理解他人需要更多弹性"],
+        careers: ["会计师/审计师", "项目经理", "行政管理", "质量管理", "法律工作者", "财务分析师"]
+    },
+    ISFJ: {
+        name: "守卫者 (ISFJ)", nickname: "温暖的护卫者",
+        color: "#059669", emoji: "🤝",
+        tags: ["体贴细心", "默默奉献", "责任感强", "维护和谐"],
+        description: "您是温暖而细心的守卫者，有着深厚的责任感和对他人的关怀。您默默奉献，善于记住别人的需求，在维护和谐关系方面有着天生的天赋。",
+        strengths: ["极具责任感，值得信赖", "细心体贴，善于照顾他人", "有耐心，善于倾听", "记忆力强，善于记住重要细节"],
+        cautions: ["可能忽视自身需求", "不善于拒绝，容易过度承担", "对批评敏感", "可能对变化过于谨慎"],
+        workStyle: ["在稳定、有序的环境中最舒适", "重视传统和经过验证的方法", "重视团队和谐", "在后台默默支持效率最高"],
+        development: ["学会设定边界，关注自身需求", "培养直接表达想法的能力", "接受合理的变化和创新", "肯定自己的贡献"],
+        careers: ["护士/医疗工作者", "教师", "行政助理", "图书管理员", "社工", "客服专员"]
+    },
+    ESTJ: {
+        name: "总经理 (ESTJ)", nickname: "高效的执行者",
+        color: "#1d4ed8", emoji: "📋",
+        tags: ["高效组织", "结果导向", "规则意识", "以身作则"],
+        description: "您是务实高效的总经理，善于组织和管理，把混乱变为秩序。您重视规则和流程，以结果为导向，是带领团队实现目标的能手。",
+        strengths: ["出色的组织和管理能力", "执行力强，结果导向", "以身作则，值得信赖", "善于做出清晰、明确的决策"],
+        cautions: ["可能过于固执和不灵活", "在人际关系上可能显得冷漠", "可能忽视别人的感受", "难以接受非传统的方法"],
+        workStyle: ["擅长管理和组织大型任务", "在明确规则的环境中如鱼得水", "可靠，能承担重大责任", "直接果断，令人信服"],
+        development: ["培养倾听和共情能力", "对创新保持开放", "关注团队成员的情绪需求", "学习在压力下保持弹性"],
+        careers: ["经理/总监", "军队/警察", "法律工作者", "金融顾问", "项目负责人", "企业管理者"]
+    },
+    ESFJ: {
+        name: "执政官 (ESFJ)", nickname: "关爱型领导者",
+        color: "#db2777", emoji: "💖",
+        tags: ["关爱他人", "维系社群", "忠诚可靠", "细心周到"],
+        description: "您是充满关爱的执政官，以无私奉献和对他人的关怀著称。您善于建立和维护社群，在为他人创造和谐舒适的环境方面有着天生的才能。",
+        strengths: ["善于照顾他人需求", "善于组织社交活动", "高度可靠、忠诚", "善于察言观色，维护和谐"],
+        cautions: ["可能过于看重他人评价", "有时拒绝改变传统", "可能忽视自身需求", "可能难以处理冲突"],
+        workStyle: ["在有人际互动的工作中最快乐", "重视团队合作和协作", "乐于承担职责", "以服务和帮助他人为使命"],
+        development: ["培养更高的自我认同感", "学会接受建设性批评", "开放对新事物和变化的态度", "保持自我，不仅仅迎合他人"],
+        careers: ["护士/医生", "教师", "HR专员", "公关经理", "社区工作者", "活动策划"]
+    },
+    ISTP: {
+        name: "鉴赏家 (ISTP)", nickname: "冷静的实践者",
+        color: "#64748b", emoji: "🔧",
+        tags: ["动手实践", "冷静理性", "快速应变", "技术天赋"],
+        description: "您是注重实际的鉴赏家，善于在紧急情况下快速反应，通过动手实践解决问题。您冷静、理智，对机械和技术有天生的直觉。",
+        strengths: ["动手能力强，善于解决实际问题", "冷静沉着，在压力下表现出色", "适应力强，善于快速应对变化", "注重实效，不空谈理论"],
+        cautions: ["可能缺乏长期规划", "不善于表达情感", "可能忽视规则和程序", "对重复性工作缺乏耐心"],
+        workStyle: ["偏好实际操作和技术性工作", "喜欢独立工作，自行决定方法", "重视实用性和效率", "在工作中学习，边做边调整"],
+        development: ["培养长期规划的习惯", "加强情感和需求的表达", "学会在规则框架内工作", "寻找能够发挥实践技能的环境"],
+        careers: ["工程师", "机械师/技工", "外科医生", "消防员/救援人员", "程序员", "飞行员"]
+    },
+    ISFP: {
+        name: "探险家 (ISFP)", nickname: "自由的艺术灵魂",
+        color: "#a855f7", emoji: "🎨",
+        tags: ["艺术感知", "随和宽容", "活在当下", "真实坦诚"],
+        description: "您是温柔的探险家，内心丰富、感受细腻。您对美有天生的感知力，喜欢自由，活在当下，用行动表达自己的价值观。",
+        strengths: ["对美和艺术有天然的感知力", "随和宽容，善解人意", "灵活自由，不刻板", "真实坦诚，与己与人"],
+        cautions: ["可能过于低调，不善于自我展示", "难以应对冲突和批评", "可能缺乏长远规划", "可能过于顺从他人"],
+        workStyle: ["在有创作自由的环境中最出色", "偏好灵活的工作节奏", "以行动表达价值观", "重视工作的美感和意义"],
+        development: ["培养自信和自我展示能力", "学会表达不同意见", "建立长远职业规划", "在结构和自由之间找到平衡"],
+        careers: ["艺术家/设计师", "摄影师", "厨师", "音乐家", "护士", "景观设计师"]
+    },
+    ESTP: {
+        name: "企业家 (ESTP)", nickname: "机敏的行动者",
+        color: "#ef4444", emoji: "🚀",
+        tags: ["行动力强", "把握时机", "竞争意识", "说服力强"],
+        description: "您是精力充沛的企业家，善于把握当下的机会，在充满挑战的环境中展现出超凡的反应速度。您享受竞争，擅长说服，在实战中锻炼出的技能令人刮目相看。",
+        strengths: ["行动力极强，善于把握时机", "观察力敏锐，善于读人", "在危机和压力下反应快", "谈判和说服能力出众"],
+        cautions: ["可能忽视长期后果，只关注当下", "可能忽视规则和程序", "有时可能显得冲动", "难以集中做长期规划"],
+        workStyle: ["在快节奏、变化多的环境中最活跃", "偏好实际解决问题", "擅长谈判和说服", "边做边学，实战出真知"],
+        development: ["培养长期规划和耐心", "学会更好地倾听", "重视规则和长期后果", "发展情商，理解他人情绪"],
+        careers: ["销售总监", "创业者", "股票交易员", "急救医生", "警察", "运动员/教练"]
+    },
+    ESFP: {
+        name: "表演者 (ESFP)", nickname: "活力四射的表演者",
+        color: "#f59e0b", emoji: "🎭",
+        tags: ["感染力强", "热情开朗", "活跃气氛", "乐观积极"],
+        description: "您是充满活力的表演者，享受生活，善于活跃气氛。您天生乐观，对美和快乐有强烈的感知力，在人际交往中展现出无可替代的魅力。",
+        strengths: ["感染力强，能活跃气氛", "热情开朗，善于建立人际关系", "乐观积极，面对挫折恢复力强", "实际动手能力强"],
+        cautions: ["可能缺乏长期规划和严肃思考", "容易被新鲜事物分心", "可能回避冲突和困难话题", "对批评可能过于敏感"],
+        workStyle: ["在充满活力和人际互动的环境最好", "喜欢多样化，不喜欢重复", "在实际操作中最有效率", "善于即兴发挥"],
+        development: ["培养长期规划和专注力", "学会接受批评和负面反馈", "建立更系统的工作方法", "在娱乐和职责之间找平衡"],
+        careers: ["演员/主持人", "活动策划", "导游", "服务业管理", "销售", "美容/健身教练"]
+    }
+};
+
+// 职业数据库（按类型映射）
+const CAREER_DB = {
+    "数据科学家": { desc: "利用统计和机器学习分析海量数据，从中发现商业洞察和规律", tags: ["分析能力", "逻辑思维", "解决问题"], types: ["INTJ","INTP","ENTJ","ENTP"] },
+    "系统架构师": { desc: "设计和规划复杂技术系统，需要战略思维和长远眼光", tags: ["战略规划", "系统思维", "技术创新"], types: ["INTJ","INTP","ENTJ","ISTJ"] },
+    "研究科学家": { desc: "在学术或工业环境中进行原创研究，探索新知识", tags: ["研究能力", "分析思维", "创新思维"], types: ["INTJ","INTP","INFJ","INFP"] },
+    "管理顾问": { desc: "为企业提供战略建议，解决复杂商业问题", tags: ["战略分析", "问题解决", "商业洞察"], types: ["ENTJ","ENTP","INTJ","ESTJ"] },
+    "软件工程师": { desc: "设计和开发软件系统，需要逻辑思维和技术能力", tags: ["逻辑思维", "技术能力", "解决问题"], types: ["INTJ","INTP","ISTP","ISTJ"] },
+    "项目经理": { desc: "规划和管理项目，协调资源，确保按时按质完成", tags: ["组织能力", "规划能力", "团队协调"], types: ["ENTJ","ESTJ","INTJ","ISTJ"] },
+    "心理咨询师": { desc: "帮助个人了解自我、解决心理困扰，促进心理健康", tags: ["共情能力", "倾听技巧", "理解人心"], types: ["INFJ","INFP","ENFJ","ISFJ"] },
+    "教师/培训师": { desc: "传授知识和技能，促进学习者的成长与发展", tags: ["沟通表达", "耐心", "影响力"], types: ["ENFJ","ISFJ","INFJ","ESFJ"] },
+    "市场营销": { desc: "制定并执行品牌和产品推广策略，吸引和留住客户", tags: ["创意思维", "沟通能力", "影响力"], types: ["ENFP","ENTP","ESFP","ESTP"] },
+    "创业者": { desc: "创办并发展自己的企业，将创意转化为商业价值", tags: ["创新精神", "承担风险", "执行力"], types: ["ENTJ","ENTP","ESTP","ENFP"] },
+    "设计师": { desc: "创造视觉和功能性解决方案，结合美学与实用性", tags: ["创造力", "审美能力", "解决问题"], types: ["INFP","ISFP","ENFP","ENTP"] },
+    "作家/编辑": { desc: "创作或编辑文字内容，通过语言传递思想和故事", tags: ["语言表达", "创造力", "洞察力"], types: ["INFP","INFJ","INTP","INTJ"] },
+    "会计师": { desc: "处理财务记录，确保财务合规和准确性", tags: ["细节导向", "准确性", "系统思维"], types: ["ISTJ","ISFJ","ESTJ","INTJ"] },
+    "工程师": { desc: "设计和建造解决实际问题的技术系统和产品", tags: ["技术能力", "解决问题", "实践能力"], types: ["ISTP","INTP","INTJ","ISTJ"] },
+    "销售总监": { desc: "领导销售团队，制定策略，达成业绩目标", tags: ["说服力", "人际关系", "结果导向"], types: ["ESTP","ESTJ","ENTJ","ENFJ"] },
+    "HR经理": { desc: "管理人才招募、培养和员工关系，建设组织文化", tags: ["人际技能", "组织能力", "同理心"], types: ["ENFJ","ESFJ","ISFJ","INFJ"] },
+};
+
+// =====================================================
+// 全局状态
+// =====================================================
+let currentTest = "quick";
+let currentQuestionIndex = 0;
+let answers = {};
+let currentQuestions = [];
+let computedType = "INTJ";
+
+const TEST_CONFIG = { quick: 10, detailed: 28, deep: 52 };
+
+// =====================================================
+// 开始测试
+// =====================================================
+function startTest(testType) {
+    currentTest = testType;
+    currentQuestionIndex = 0;
+    answers = {};
+    currentQuestions = buildQuestions(TEST_CONFIG[testType]);
+    showPage("testpage");
+    loadQuestion();
+}
+
+// =====================================================
+// 显示页面
+// =====================================================
+function showPage(pageId) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (pageId === "resultpage") generateResults();
+}
+
+// =====================================================
+// 加载题目
+// =====================================================
+function loadQuestion() {
+    const question = currentQuestions[currentQuestionIndex];
+    const total = currentQuestions.length;
+    const progress = ((currentQuestionIndex + 1) / total) * 100;
+
+    document.getElementById("progressFill").style.width = `${progress}%`;
+    document.getElementById("questionNumber").textContent = question.id;
+    document.getElementById("questionText").textContent = question.text;
+    document.getElementById("currentQuestion").textContent = currentQuestionIndex + 1;
+    document.getElementById("totalQuestions").textContent = total;
+    document.getElementById("currentDimension").textContent = `维度：${question.dimension}`;
+    document.getElementById("questionCounter").textContent = `${currentQuestionIndex + 1}/${total}`;
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    prevBtn.style.visibility = currentQuestionIndex === 0 ? "hidden" : "visible";
+
+    const isLast = currentQuestionIndex === total - 1;
+    nextBtn.innerHTML = isLast
+        ? '查看结果 <i class="fas fa-chart-bar"></i>'
+        : '下一题 <i class="fas fa-arrow-right"></i>';
+    nextBtn.onclick = isLast ? finishTest : nextQuestion;
+
+    const container = document.getElementById("optionsContainer");
+    container.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+
+    question.options.forEach((opt, idx) => {
+        const el = document.createElement("div");
+        el.className = "option-item" + (answers[currentQuestionIndex] === opt.value ? " selected" : "");
+        el.dataset.value = opt.value;
+        el.innerHTML = `
+            <div class="option-letter">${letters[idx]}</div>
+            <div>
+                <div class="option-text">${opt.text}</div>
+                <div class="option-hint">${opt.hint}</div>
+            </div>`;
+        el.addEventListener("click", () => selectOption(opt.value));
+        container.appendChild(el);
+    });
+}
+
+function selectOption(value) {
+    answers[currentQuestionIndex] = value;
+    document.querySelectorAll(".option-item").forEach(el => {
+        el.classList.toggle("selected", el.dataset.value === value);
+    });
+}
+
+function nextQuestion() {
+    if (answers[currentQuestionIndex] === undefined) {
+        shakeButton("nextBtn");
+        showToast("请选择一个答案后再继续");
+        return;
+    }
+    if (currentQuestionIndex < currentQuestions.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion() {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
+    }
+}
+
+function finishTest() {
+    if (answers[currentQuestionIndex] === undefined) {
+        shakeButton("nextBtn");
+        showToast("请选择一个答案后再继续");
+        return;
+    }
+    computedType = calculateType();
+    document.getElementById("loader").classList.add("active");
+    setTimeout(() => {
+        document.getElementById("loader").classList.remove("active");
+        showPage("resultpage");
+    }, 1600);
+}
+
+// =====================================================
+// 计算类型
+// =====================================================
+function calculateType() {
+    const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    Object.values(answers).forEach(v => { if (scores.hasOwnProperty(v)) scores[v]++; });
+
+    const e = scores.E > scores.I ? "E" : "I";
+    const s = scores.S > scores.N ? "S" : "N";
+    const t = scores.T > scores.F ? "T" : "F";
+    const j = scores.J > scores.P ? "J" : "P";
+    return e + s + t + j;
+}
+
+// =====================================================
+// 16种MBTI性格图片（精美SVG内联插图）
+// =====================================================
+function getPersonalityAvatar(type, color) {
+    const avatars = {
+        INTJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_intj)"/>
+  <defs><radialGradient id="g_intj" cx="40%" cy="35%"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#3730a3"/></radialGradient></defs>
+  <!-- 望远镜/眼睛 -->
+  <ellipse cx="60" cy="52" rx="22" ry="18" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="2"/>
+  <circle cx="60" cy="52" r="10" fill="rgba(255,255,255,0.25)" stroke="white" stroke-width="1.5"/>
+  <circle cx="60" cy="52" r="4" fill="white" opacity="0.9"/>
+  <!-- 星星 -->
+  <text x="30" y="35" font-size="10" fill="white" opacity="0.7">✦</text>
+  <text x="82" y="42" font-size="8" fill="white" opacity="0.5">✦</text>
+  <text x="45" y="28" font-size="7" fill="white" opacity="0.6">✦</text>
+  <!-- 底部文字 -->
+  <rect x="28" y="76" width="64" height="22" rx="11" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="white">INTJ</text>
+</svg>`,
+        INTP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_intp)"/>
+  <defs><radialGradient id="g_intp" cx="40%" cy="35%"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#5b21b6"/></radialGradient></defs>
+  <!-- 齿轮+灯泡 -->
+  <circle cx="60" cy="50" r="14" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <circle cx="60" cy="50" r="6" fill="rgba(255,255,255,0.5)"/>
+  <!-- 光芒 -->
+  <line x1="60" y1="28" x2="60" y2="22" stroke="white" stroke-width="1.5" opacity="0.7"/>
+  <line x1="60" y1="72" x2="60" y2="78" stroke="white" stroke-width="1.5" opacity="0.7"/>
+  <line x1="38" y1="50" x2="32" y2="50" stroke="white" stroke-width="1.5" opacity="0.7"/>
+  <line x1="82" y1="50" x2="88" y2="50" stroke="white" stroke-width="1.5" opacity="0.7"/>
+  <line x1="44" y1="34" x2="40" y2="30" stroke="white" stroke-width="1.5" opacity="0.5"/>
+  <line x1="76" y1="34" x2="80" y2="30" stroke="white" stroke-width="1.5" opacity="0.5"/>
+  <rect x="28" y="78" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="93" text-anchor="middle" font-size="11" font-weight="bold" fill="white">INTP</text>
+</svg>`,
+        ENTJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_entj)"/>
+  <defs><radialGradient id="g_entj" cx="40%" cy="35%"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#991b1b"/></radialGradient></defs>
+  <!-- 皇冠 -->
+  <polygon points="28,62 38,38 52,54 60,32 68,54 82,38 92,62" fill="rgba(255,255,255,0.3)" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="26" y="62" width="68" height="14" rx="3" fill="rgba(255,255,255,0.25)" stroke="white" stroke-width="1"/>
+  <!-- 宝石 -->
+  <circle cx="60" cy="44" r="5" fill="rgba(255,255,180,0.8)"/>
+  <circle cx="38" cy="54" r="3.5" fill="rgba(255,255,180,0.6)"/>
+  <circle cx="82" cy="54" r="3.5" fill="rgba(255,255,180,0.6)"/>
+  <rect x="28" y="80" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ENTJ</text>
+</svg>`,
+        ENTP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_entp)"/>
+  <defs><radialGradient id="g_entp" cx="40%" cy="35%"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs>
+  <!-- 闪电/创意 -->
+  <polygon points="68,22 48,56 62,56 52,88 80,48 64,48" fill="rgba(255,255,255,0.85)" stroke="rgba(255,200,0,0.5)" stroke-width="1"/>
+  <rect x="28" y="90" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="105" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ENTP</text>
+</svg>`,
+        INFJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_infj)"/>
+  <defs><radialGradient id="g_infj" cx="40%" cy="35%"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#6d28d9"/></radialGradient></defs>
+  <!-- 星光/使命感 -->
+  <path d="M60 20 L64 48 L92 52 L64 56 L68 84 L60 60 L52 84 L56 56 L28 52 L56 48 Z" fill="rgba(255,255,255,0.7)" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+  <circle cx="60" cy="52" r="6" fill="rgba(255,255,255,0.9)"/>
+  <rect x="28" y="86" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="101" text-anchor="middle" font-size="11" font-weight="bold" fill="white">INFJ</text>
+</svg>`,
+        INFP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_infp)"/>
+  <defs><radialGradient id="g_infp" cx="40%" cy="35%"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="100%" stop-color="#be185d"/></radialGradient></defs>
+  <!-- 花朵/梦想 -->
+  <ellipse cx="60" cy="38" rx="7" ry="12" fill="rgba(255,255,255,0.5)" transform="rotate(0,60,38)"/>
+  <ellipse cx="60" cy="38" rx="7" ry="12" fill="rgba(255,255,255,0.4)" transform="rotate(45,60,50)"/>
+  <ellipse cx="60" cy="38" rx="7" ry="12" fill="rgba(255,255,255,0.4)" transform="rotate(90,60,50)"/>
+  <ellipse cx="60" cy="38" rx="7" ry="12" fill="rgba(255,255,255,0.4)" transform="rotate(135,60,50)"/>
+  <circle cx="60" cy="50" r="8" fill="rgba(255,255,255,0.8)"/>
+  <rect x="28" y="78" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="93" text-anchor="middle" font-size="11" font-weight="bold" fill="white">INFP</text>
+</svg>`,
+        ENFJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_enfj)"/>
+  <defs><radialGradient id="g_enfj" cx="40%" cy="35%"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#065f46"/></radialGradient></defs>
+  <!-- 人群/连接 -->
+  <circle cx="60" cy="40" r="10" fill="rgba(255,255,255,0.6)" stroke="white" stroke-width="1.5"/>
+  <circle cx="38" cy="60" r="8" fill="rgba(255,255,255,0.4)" stroke="white" stroke-width="1"/>
+  <circle cx="82" cy="60" r="8" fill="rgba(255,255,255,0.4)" stroke="white" stroke-width="1"/>
+  <line x1="48" y1="55" x2="52" y2="48" stroke="white" stroke-width="1.5" opacity="0.7"/>
+  <line x1="72" y1="55" x2="68" y2="48" stroke="white" stroke-width="1.5" opacity="0.7"/>
+  <line x1="46" y1="60" x2="74" y2="60" stroke="white" stroke-width="1" opacity="0.4" stroke-dasharray="3 2"/>
+  <rect x="28" y="76" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ENFJ</text>
+</svg>`,
+        ENFP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_enfp)"/>
+  <defs><radialGradient id="g_enfp" cx="40%" cy="35%"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#c2410c"/></radialGradient></defs>
+  <!-- 蝴蝶/热情 -->
+  <path d="M60 55 Q38 32 30 50 Q22 68 60 62 Q98 68 90 50 Q82 32 60 55Z" fill="rgba(255,255,255,0.5)" stroke="white" stroke-width="1"/>
+  <path d="M60 55 Q45 58 40 70 Q35 82 60 75 Q85 82 80 70 Q75 58 60 55Z" fill="rgba(255,255,255,0.4)" stroke="white" stroke-width="1"/>
+  <ellipse cx="60" cy="62" rx="3" ry="8" fill="rgba(255,255,255,0.8)"/>
+  <rect x="28" y="82" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="97" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ENFP</text>
+</svg>`,
+        ISTJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_istj)"/>
+  <defs><radialGradient id="g_istj" cx="40%" cy="35%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs>
+  <!-- 盾牌/守护 -->
+  <path d="M60 24 L84 36 L84 62 Q84 78 60 88 Q36 78 36 62 L36 36 Z" fill="rgba(255,255,255,0.25)" stroke="white" stroke-width="2"/>
+  <path d="M60 34 L76 44 L76 62 Q76 72 60 80 Q44 72 44 62 L44 44 Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="1"/>
+  <path d="M52 56 L58 62 L70 48" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="28" y="90" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="105" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ISTJ</text>
+</svg>`,
+        ISFJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_isfj)"/>
+  <defs><radialGradient id="g_isfj" cx="40%" cy="35%"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs>
+  <!-- 爱心/关怀 -->
+  <path d="M60 75 Q30 58 30 42 Q30 28 44 28 Q52 28 60 38 Q68 28 76 28 Q90 28 90 42 Q90 58 60 75Z" fill="rgba(255,255,255,0.55)" stroke="white" stroke-width="1.5"/>
+  <path d="M60 68 Q40 55 40 44 Q40 36 47 36 Q53 36 60 44 Q67 36 73 36 Q80 36 80 44 Q80 55 60 68Z" fill="rgba(255,255,255,0.3)"/>
+  <rect x="28" y="80" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="95" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ISFJ</text>
+</svg>`,
+        ESTJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_estj)"/>
+  <defs><radialGradient id="g_estj" cx="40%" cy="35%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1e40af"/></radialGradient></defs>
+  <!-- 建筑/图表 -->
+  <rect x="32" y="68" width="12" height="22" rx="2" fill="rgba(255,255,255,0.6)"/>
+  <rect x="50" y="52" width="12" height="38" rx="2" fill="rgba(255,255,255,0.75)"/>
+  <rect x="68" y="42" width="12" height="48" rx="2" fill="rgba(255,255,255,0.85)"/>
+  <line x1="28" y1="90" x2="92" y2="90" stroke="white" stroke-width="2"/>
+  <!-- 上升箭头 -->
+  <polyline points="35,70 52,54 68,60 84,36" stroke="rgba(255,255,200,0.9)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="84,36 78,40 88,44" fill="rgba(255,255,200,0.9)"/>
+  <rect x="28" y="94" width="64" height="18" rx="9" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ESTJ</text>
+</svg>`,
+        ESFJ: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_esfj)"/>
+  <defs><radialGradient id="g_esfj" cx="40%" cy="35%"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#9d174d"/></radialGradient></defs>
+  <!-- 手/握手/连接 -->
+  <circle cx="44" cy="42" r="10" fill="rgba(255,255,255,0.5)" stroke="white" stroke-width="1.5"/>
+  <circle cx="76" cy="42" r="10" fill="rgba(255,255,255,0.5)" stroke="white" stroke-width="1.5"/>
+  <path d="M44 52 Q44 70 60 74 Q76 70 76 52" stroke="white" stroke-width="2" fill="none"/>
+  <path d="M36 62 Q36 82 60 86 Q84 82 84 62" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none" stroke-dasharray="4 2"/>
+  <rect x="28" y="88" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="103" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ESFJ</text>
+</svg>`,
+        ISTP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_istp)"/>
+  <defs><radialGradient id="g_istp" cx="40%" cy="35%"><stop offset="0%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs>
+  <!-- 扳手/工具 -->
+  <rect x="56" y="26" width="12" height="60" rx="6" fill="rgba(255,255,255,0.6)" transform="rotate(30,60,60)"/>
+  <circle cx="70" cy="34" r="10" fill="rgba(255,255,255,0.4)" stroke="rgba(255,255,255,0.8)" stroke-width="2"/>
+  <circle cx="50" cy="82" r="8" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+  <rect x="28" y="90" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="105" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ISTP</text>
+</svg>`,
+        ISFP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_isfp)"/>
+  <defs><radialGradient id="g_isfp" cx="40%" cy="35%"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="100%" stop-color="#7e22ce"/></radialGradient></defs>
+  <!-- 调色板/艺术 -->
+  <ellipse cx="60" cy="52" rx="22" ry="18" fill="rgba(255,255,255,0.3)" stroke="white" stroke-width="1.5"/>
+  <circle cx="46" cy="44" r="4" fill="rgba(255,100,100,0.7)"/>
+  <circle cx="60" cy="38" r="4" fill="rgba(100,200,100,0.7)"/>
+  <circle cx="74" cy="44" r="4" fill="rgba(100,100,255,0.7)"/>
+  <circle cx="76" cy="58" r="4" fill="rgba(255,200,100,0.7)"/>
+  <circle cx="44" cy="58" r="4" fill="rgba(200,100,200,0.7)"/>
+  <!-- 画笔 -->
+  <line x1="72" y1="62" x2="88" y2="78" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="68" cy="59" rx="5" ry="3" fill="white" transform="rotate(-45,68,59)"/>
+  <rect x="28" y="78" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="93" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ISFP</text>
+</svg>`,
+        ESTP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_estp)"/>
+  <defs><radialGradient id="g_estp" cx="40%" cy="35%"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#b91c1c"/></radialGradient></defs>
+  <!-- 火箭 -->
+  <path d="M60 20 Q72 36 72 56 L68 72 L60 76 L52 72 L48 56 Q48 36 60 20Z" fill="rgba(255,255,255,0.7)" stroke="white" stroke-width="1"/>
+  <circle cx="60" cy="44" r="6" fill="rgba(100,200,255,0.7)"/>
+  <path d="M48 64 L38 80 L52 72Z" fill="rgba(255,180,100,0.7)"/>
+  <path d="M72 64 L82 80 L68 72Z" fill="rgba(255,180,100,0.7)"/>
+  <path d="M52 72 L60 88 L68 72" fill="rgba(255,120,60,0.8)"/>
+  <rect x="28" y="90" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="105" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ESTP</text>
+</svg>`,
+        ESFP: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="56" fill="url(#g_esfp)"/>
+  <defs><radialGradient id="g_esfp" cx="40%" cy="35%"><stop offset="0%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#d97706"/></radialGradient></defs>
+  <!-- 音符/舞台 -->
+  <text x="34" y="58" font-size="22" fill="white" opacity="0.7">♪</text>
+  <text x="62" y="44" font-size="18" fill="white" opacity="0.85">♫</text>
+  <text x="76" y="68" font-size="16" fill="white" opacity="0.6">♩</text>
+  <text x="42" y="76" font-size="14" fill="white" opacity="0.5">♬</text>
+  <!-- 舞台光 -->
+  <ellipse cx="60" cy="90" rx="30" ry="6" fill="rgba(255,255,255,0.15)"/>
+  <rect x="28" y="82" width="64" height="20" rx="10" fill="rgba(255,255,255,0.2)"/>
+  <text x="60" y="97" text-anchor="middle" font-size="11" font-weight="bold" fill="white">ESFP</text>
+</svg>`
+    };
+    return avatars[type] || avatars["INTJ"];
+}
+
+// =====================================================
+// 生成结果
+// =====================================================
+function generateResults() {
+    const type = computedType;
+    const data = PERSONALITY_TYPES[type] || PERSONALITY_TYPES["INTJ"];
+
+    // 修复：正确设置徽章文字（原代码有运算符优先级bug）
+    const testLabel = currentTest === "quick" ? "快速测试" : currentTest === "detailed" ? "详细分析" : "深度评估";
+    document.getElementById("resultTypeBadge").textContent = "MBTI 性格类型 · " + testLabel;
+    document.getElementById("personalityType").textContent = data.name;
+    document.getElementById("typeNickname").textContent = `"${data.nickname}"`;
+    document.getElementById("typeDescription").textContent = data.description;
+
+    // 性格图片
+    const avatarEl = document.getElementById("personalityAvatar");
+    avatarEl.style.background = `linear-gradient(135deg, ${data.color}22, ${data.color}44)`;
+    avatarEl.innerHTML = getPersonalityAvatar(type, data.color);
+
+    // 类型标签
+    const tagsEl = document.getElementById("typeTags");
+    tagsEl.innerHTML = (data.tags || []).map(t =>
+        `<span class="type-tag">${t}</span>`
+    ).join("");
+
+    // MBTI 字母展示
+    const lettersEl = document.getElementById("mbtiLetters");
+    lettersEl.innerHTML = "";
+    type.split("").forEach(letter => {
+        const box = document.createElement("div");
+        box.className = "mbti-letter-box";
+        box.style.background = `linear-gradient(135deg, ${data.color}, ${data.color}cc)`;
+        box.textContent = letter;
+        lettersEl.appendChild(box);
+    });
+
+    try { generateRadarChart(); } catch(e) { console.warn("雷达图渲染失败:", e); }
+    try { generateDimensionScores(); } catch(e) { console.warn("维度分数渲染失败:", e); }
+    try { generateCareerMatches(type, data.careers); } catch(e) { console.warn("职业匹配渲染失败:", e); }
+    try { generateTraits(data); } catch(e) { console.warn("特征详解渲染失败:", e); }
+}
+
+// =====================================================
+// 雷达图（纯SVG实现，无外部依赖）
+// =====================================================
+function generateRadarChart() {
+    const container = document.getElementById("radarChartContainer");
+
+    const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    const total = Object.keys(answers).length || 1;
+    Object.values(answers).forEach(v => { if (scores.hasOwnProperty(v)) scores[v]++; });
+    const pct = k => Math.max(8, Math.round((scores[k] / total) * 100));
+
+    const axes = [
+        { key: "E", label: "外向(E)" },
+        { key: "N", label: "直觉(N)" },
+        { key: "T", label: "思考(T)" },
+        { key: "J", label: "判断(J)" },
+        { key: "I", label: "内向(I)" },
+        { key: "S", label: "实感(S)" },
+        { key: "F", label: "情感(F)" },
+        { key: "P", label: "知觉(P)" },
+    ];
+    const n = axes.length;
+    const cx = 160, cy = 160, R = 110;
+
+    // 计算多边形顶点
+    function getPoint(i, r) {
+        const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+        return {
+            x: cx + r * Math.cos(angle),
+            y: cy + r * Math.sin(angle)
+        };
+    }
+
+    // 网格层（5层）
+    let gridLines = "";
+    for (let g = 1; g <= 5; g++) {
+        const r = R * g / 5;
+        const pts = axes.map((_, i) => {
+            const p = getPoint(i, r);
+            return `${p.x},${p.y}`;
+        }).join(" ");
+        gridLines += `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`;
+    }
+
+    // 轴线
+    let axisLines = "";
+    axes.forEach((_, i) => {
+        const p = getPoint(i, R);
+        axisLines += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    });
+
+    // 数据多边形
+    const dataValues = axes.map(a => pct(a.key));
+    const dataPts = axes.map((_, i) => {
+        const r = R * dataValues[i] / 100;
+        const p = getPoint(i, r);
+        return `${p.x},${p.y}`;
+    }).join(" ");
+
+    // 标签
+    let labels = "";
+    axes.forEach((axis, i) => {
+        const p = getPoint(i, R + 22);
+        const anchor = p.x < cx - 5 ? "end" : p.x > cx + 5 ? "start" : "middle";
+        labels += `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="11" font-weight="600" fill="#475569">${axis.label}</text>`;
+    });
+
+    // 数据点
+    let dots = "";
+    axes.forEach((_, i) => {
+        const r = R * dataValues[i] / 100;
+        const p = getPoint(i, r);
+        dots += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#4a6cf7" stroke="white" stroke-width="2"/>`;
+    });
+
+    // 百分比刻度标注
+    let scaleLabels = "";
+    [20,40,60,80,100].forEach(v => {
+        const r = R * v / 100;
+        const p = getPoint(0, r);
+        scaleLabels += `<text x="${(p.x+4).toFixed(1)}" y="${p.y.toFixed(1)}" font-size="9" fill="#94a3b8">${v}%</text>`;
+    });
+
+    container.innerHTML = `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;margin:0 auto;">
+            <defs>
+                <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4a6cf7" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#818cf8" stop-opacity="0.15"/>
+                </linearGradient>
+            </defs>
+            ${gridLines}
+            ${axisLines}
+            <polygon points="${dataPts}" fill="url(#radarGrad)" stroke="#4a6cf7" stroke-width="2.5" stroke-linejoin="round"/>
+            ${scaleLabels}
+            ${labels}
+            ${dots}
+        </svg>`;
+}
+
+// =====================================================
+// 维度分数（对比条形图）
+// =====================================================
+function generateDimensionScores() {
+    const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    Object.values(answers).forEach(v => { if (scores.hasOwnProperty(v)) scores[v]++; });
+
+    const total = Object.keys(answers).length || 1;
+    const pct = k => Math.round((scores[k] / total) * 100);
+
+    const pairs = [
+        { dim: "能量来源", left: "E", leftLabel: "外向 E", right: "I", rightLabel: "内向 I" },
+        { dim: "信息接收", left: "S", leftLabel: "实感 S", right: "N", rightLabel: "直觉 N" },
+        { dim: "决策方式", left: "T", leftLabel: "思考 T", right: "F", rightLabel: "情感 F" },
+        { dim: "生活方式", left: "J", leftLabel: "判断 J", right: "P", rightLabel: "知觉 P" },
+    ];
+
+    const container = document.getElementById("dimensionScores");
+    container.innerHTML = "";
+
+    pairs.forEach(p => {
+        const lv = pct(p.left);
+        const rv = pct(p.right);
+        const ratio = lv + rv === 0 ? 50 : Math.round((lv / (lv + rv)) * 100);
+        const dominant = lv >= rv ? `${p.leftLabel}` : `${p.rightLabel}`;
+
+        const el = document.createElement("div");
+        el.className = "dimension-pair";
+        el.innerHTML = `
+            <div class="dimension-pair-title">${p.dim} — <span style="color:var(--primary)">${dominant}</span></div>
+            <div class="pair-bar-wrap">
+                <span class="pair-label-left">${p.left}</span>
+                <div class="pair-bar-bg">
+                    <div class="pair-bar-fill" style="width:0%" data-target="${ratio}%"></div>
+                </div>
+                <span class="pair-label-right">${p.right}</span>
+                <span class="pair-percent">${ratio}%</span>
+            </div>`;
+        container.appendChild(el);
+    });
+
+    // 动画
+    setTimeout(() => {
+        document.querySelectorAll(".pair-bar-fill").forEach(el => {
+            el.style.width = el.dataset.target;
+        });
+    }, 100);
+}
+
+// =====================================================
+// 职业匹配
+// =====================================================
+function generateCareerMatches(type, preferredCareers) {
+    const container = document.getElementById("careerGrid");
+    container.innerHTML = "";
+
+    // 匹配逻辑：优先显示推荐职业，计算匹配度
+    const allCareers = Object.entries(CAREER_DB).map(([title, info]) => {
+        const isPreferred = preferredCareers.includes(title);
+        const typeMatch = info.types.includes(type);
+        const base = typeMatch ? 78 : isPreferred ? 72 : 55;
+        const bonus = isPreferred ? 12 : 0;
+        const match = Math.min(99, base + bonus + Math.floor(Math.random() * 8));
+        return { title, ...info, match, level: match >= 85 ? "high" : "medium" };
+    });
+
+    // 优先展示推荐职业，按匹配度排序，取前6个；若不足4个则降低门槛补充
+    let sorted = allCareers
+        .filter(c => c.match >= 70)
+        .sort((a, b) => b.match - a.match)
+        .slice(0, 6);
+
+    // 兜底：至少显示4条
+    if (sorted.length < 4) {
+        sorted = allCareers.sort((a, b) => b.match - a.match).slice(0, 6);
+    }
+
+    sorted.forEach(career => {
+        const el = document.createElement("div");
+        el.className = `career-card ${career.level}-match`;
+        el.innerHTML = `
+            <div class="match-badge">${career.level === "high" ? "⭐ 高度匹配" : "✓ 较好匹配"}</div>
+            <h4>${career.title}</h4>
+            <p class="career-description">${career.desc}</p>
+            <div class="match-reason">${career.tags.map(t => `<span class="reason-tag">${t}</span>`).join("")}</div>
+            <div class="match-details">
+                <div>
+                    <div style="font-size:0.82rem; color:var(--secondary);">匹配度</div>
+                    <span class="match-score">${career.match}%</span>
+                </div>
+                <button class="btn btn-secondary" style="padding:8px 16px; font-size:0.88rem;" onclick="viewCareerDetail('${career.title}')">了解详情</button>
+            </div>`;
+        container.appendChild(el);
+    });
+}
+
+// =====================================================
+// 特征详解（动态生成）
+// =====================================================
+function generateTraits(data) {
+    const container = document.getElementById("traitsContainer");
+    const sections = [
+        { cls: "positive", icon: "fas fa-star", title: "优势特征", items: data.strengths },
+        { cls: "caution",  icon: "fas fa-exclamation-triangle", title: "注意事项", items: data.cautions },
+        { cls: "neutral",  icon: "fas fa-users", title: "工作风格", items: data.workStyle },
+        { cls: "develop",  icon: "fas fa-graduation-cap", title: "发展建议", items: data.development },
+    ];
+
+    container.innerHTML = sections.map(s => `
+        <div class="trait-card ${s.cls}">
+            <div class="trait-title"><i class="${s.icon}"></i> ${s.title}</div>
+            ${s.items.map(item => `<p>${item}</p>`).join("")}
+        </div>`).join("");
+}
+
+// =====================================================
+// 辅助工具
+// =====================================================
+function shakeButton(id) {
+    const btn = document.getElementById(id);
+    btn.style.animation = "none";
+    btn.style.transform = "translateX(-5px)";
+    setTimeout(() => { btn.style.transform = "translateX(5px)"; }, 80);
+    setTimeout(() => { btn.style.transform = "translateX(0)"; }, 160);
+}
+
+let toastTimeout;
+function showToast(msg) {
+    let toast = document.getElementById("toast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toast";
+        toast.style.cssText = `
+            position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+            background:#333; color:#fff; padding:12px 24px; border-radius:8px;
+            font-size:0.95rem; z-index:9999; opacity:0; transition:opacity 0.3s;
+            pointer-events:none;`;
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = "1";
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => { toast.style.opacity = "0"; }, 2200);
+}
+
+function viewCareerDetail(title) {
+    const info = CAREER_DB[title];
+    if (info) {
+        showToast(`${title}：${info.desc}`);
+    }
+}
+
+function restartTest() {
+    if (confirm("确定要重新开始测试吗？当前结果将会丢失。")) {
+        currentQuestionIndex = 0;
+        answers = {};
+        showPage("homepage");
+    }
+}
+
+function downloadReport() {
+    // 生成简易文本报告并下载
+    const type = computedType;
+    const data = PERSONALITY_TYPES[type] || PERSONALITY_TYPES["INTJ"];
+    const lines = [
+        "========================================",
+        "       职业性格探索测试报告",
+        "========================================",
+        "",
+        `性格类型：${data.name}`,
+        `别称：${data.nickname}`,
+        "",
+        `描述：${data.description}`,
+        "",
+        "【优势特征】",
+        ...data.strengths.map(s => `  · ${s}`),
+        "",
+        "【注意事项】",
+        ...data.cautions.map(s => `  · ${s}`),
+        "",
+        "【工作风格】",
+        ...data.workStyle.map(s => `  · ${s}`),
+        "",
+        "【发展建议】",
+        ...data.development.map(s => `  · ${s}`),
+        "",
+        "【推荐职业方向】",
+        ...data.careers.map(s => `  · ${s}`),
+        "",
+        "========================================",
+        `生成时间：${new Date().toLocaleString("zh-CN")}`,
+        "========================================",
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `性格报告_${type}_${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function shareResults() {
+    const type = computedType;
+    const data = PERSONALITY_TYPES[type] || PERSONALITY_TYPES["INTJ"];
+    const text = `我的MBTI性格类型是 ${type}（${data.name}），"${data.nickname}"！快来测测你的职业性格吧！`;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast("结果文字已复制到剪贴板！"));
+    } else {
+        showToast("您的浏览器不支持自动复制，请手动分享");
+    }
+}
+
+// =====================================================
+// 键盘支持
+// =====================================================
+document.addEventListener("keydown", function(e) {
+    if (!document.getElementById("testpage").classList.contains("active")) return;
+    const key = e.key.toUpperCase();
+    if (key >= "A" && key <= "D") {
+        const idx = key.charCodeAt(0) - 65;
+        const opts = document.querySelectorAll(".option-item");
+        if (idx < opts.length) opts[idx].click();
+    } else if (e.key === "Enter") {
+        const isLast = currentQuestionIndex === currentQuestions.length - 1;
+        isLast ? finishTest() : nextQuestion();
+    } else if (e.key === "ArrowLeft") {
+        prevQuestion();
+    } else if (e.key === "ArrowRight") {
+        if (currentQuestionIndex < currentQuestions.length - 1) nextQuestion();
+    }
+});
+</script>
+</body>
+</html>
